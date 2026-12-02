@@ -1,64 +1,95 @@
 <?php
-// app/Services/CurlRequestServices.php
 
 namespace App\Services;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
+use Psr\Http\Message\ResponseInterface;
 
 class CurlRequestServices
 {
-    protected $client;
+    protected Client $client;
 
     public function __construct()
     {
-        $this->client = new Client();
+        $this->client = new Client([
+            'timeout' => config('services.external_backend.timeout', 60),
+        ]);
     }
 
-    /**
-     * Send a GET request to a URL.
-     *
-     * @param string $url
-     * @param array $params
-     * @return mixed
-     */
-    public function getRequest($url, $params = [])
+    public function getRequest(string $url, array $params = []): mixed
     {
         try {
-            $response = $this->client->request('GET', $url, [
+            $response = $this->client->request('GET', $this->resolveUrl($url), [
                 'query' => $params,
-                'verify' => false,
+                'headers' => $this->defaultHeaders(),
+                'verify' => config('services.external_backend.verify_ssl', false),
             ]);
-            $response->getBody()->rewind();
-            return json_decode($response->getBody()->getContents(), true);
+
+            return $this->decodeResponse($response);
         } catch (GuzzleException $e) {
             return $e->getMessage();
         }
     }
 
-    /**
-     * Send a POST request to a URL.
-     *
-     * @param string $url
-     * @param array $data
-     * @param bool $isRaw
-     * @return mixed
-     */
-    public function postRequest($url, $data = [], $isRaw = false)
+    public function postRequest(string $url, array $data = [], bool $isRaw = false, ?array $headers = null): mixed
     {
         try {
             $options = [
-                $isRaw ? 'body' : 'form_params' => $data,
-                'verify' => false
+                $isRaw ? 'json' : 'form_params' => $data,
+                'headers' => array_merge($this->defaultHeaders(), $headers ?? []),
+                'verify' => config('services.external_backend.verify_ssl', false),
             ];
 
-            $response = $this->client->request('POST', $url, $options);
-            $response->getBody()->rewind();
+            $response = $this->client->request('POST', $this->resolveUrl($url), $options);
 
-
-            return json_decode($response->getBody()->getContents(), true);
+            return $this->decodeResponse($response);
         } catch (GuzzleException $e) {
-            return $e->getMessage();
+            if ($e->getCode() === 401) {
+                return [
+                    'status' => 401,
+                    'message' => 'Unauthorized access',
+                ];
+            }
+
+            return [
+                'status' => $e->getCode(),
+                'message' => $e->getMessage(),
+            ];
         }
+    }
+
+    protected function defaultHeaders(): array
+    {
+        $headers = [
+            'Accept' => 'application/json',
+        ];
+
+        if (config('services.external_backend.api_key')) {
+            $headers['x-api-key'] = config('services.external_backend.api_key');
+        }
+
+        return $headers;
+    }
+
+    protected function resolveUrl(string $url): string
+    {
+        if (str_starts_with($url, 'http://') || str_starts_with($url, 'https://')) {
+            return $url;
+        }
+
+        $baseUrl = rtrim((string) config('services.external_backend.base_url', ''), '/');
+        $path = ltrim($url, '/');
+
+        return $baseUrl ? "{$baseUrl}/{$path}" : $url;
+    }
+
+    protected function decodeResponse(ResponseInterface $response): mixed
+    {
+        $response->getBody()->rewind();
+        $content = $response->getBody()->getContents();
+        $decoded = json_decode($content, true);
+
+        return json_last_error() === JSON_ERROR_NONE ? $decoded : $content;
     }
 }

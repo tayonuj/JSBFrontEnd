@@ -23,6 +23,7 @@ Route::get('/foodsecurity/{any}', fn() => view('welcome'));
 Route::get('/contactus', fn() => view('welcome'));
 Route::get('/project4', fn() => view('welcome'));
 Route::get('/project5', fn() => view('welcome'));
+Route::get('/jsb5', fn() => view('welcome'));
 Route::post('/contactus/message', [ContactMessageController::class, 'store']);
 
 // keep your existing GIS / dashboard routes if you still use them:

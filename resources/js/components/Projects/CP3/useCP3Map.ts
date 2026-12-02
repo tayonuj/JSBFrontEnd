@@ -2,13 +2,16 @@ import { ref, watch } from "vue";
 
 export function useCP3Map(props: any, currentDistrict: any) {
     const BENEFICIARY_WFS_URL =
-        "https://geoserver.gsentry.cloud/geoserver/UNDP/wfs";
+        "/api/v1/geoserver/wfs";
     const BOUNDARY_WFS_URL =
-        "https://geoserver.gsentry.cloud/geoserver/AdminBoundary/wfs";
+        "/api/v1/geoserver/wfs";
+    const DSD_BOUNDARY_WFS_URL =
+        "/api/v1/geoserver/wfs";
     const BENEFICIARY_LAYER_NAME = "UNDP:jsb3";
 
     const DISTRICT_KEYS = ["District", "district", "DISTRICT"];
     const DSD_KEYS = ["DSD", "dsd", "Dsd"];
+    const DSD_BOUNDARY_KEYS = ["DS_divisio", ...DSD_KEYS];
 
     const ENERGY_FILTER_IDS = ["cookstove", "biogas", "solar"];
     const GENDER_FILTER_IDS = ["male", "female"];
@@ -423,7 +426,7 @@ export function useCP3Map(props: any, currentDistrict: any) {
 
             const districtUrl = buildWfsUrl(
                 BOUNDARY_WFS_URL,
-                "AdminBoundary:Districts",
+                "AdminBoundaries:Districts",
                 {
                     CQL_FILTER: districtCql,
                 }
@@ -470,7 +473,7 @@ export function useCP3Map(props: any, currentDistrict: any) {
             districtBoundaryLayer.addTo(map);
 
             if (zoom >= 9) {
-                const dsdUrl = buildWfsUrl(BOUNDARY_WFS_URL, "AdminBoundary:DSD", {
+                const dsdUrl = buildWfsUrl(DSD_BOUNDARY_WFS_URL, "AdminBoundaries:DSD_NORMAL", {
                     CQL_FILTER: districtCql,
                 });
 
@@ -488,7 +491,7 @@ export function useCP3Map(props: any, currentDistrict: any) {
                     style: (feature: any) => {
                         const dsdName = getPropertyValue(
                             feature?.properties || {},
-                            DSD_KEYS
+                            DSD_BOUNDARY_KEYS
                         );
 
                         const count =

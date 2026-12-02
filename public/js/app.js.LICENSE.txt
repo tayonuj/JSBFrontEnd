@@ -58,12 +58,6 @@
  */
 
 /**
- * Vue 3 Loading Overlay 0.0.0
- * (c) 2020
- * @license MIT
- */
-
-/**
 * @vue/compiler-core v3.5.25
 * (c) 2018-present Yuxi (Evan) You and Vue contributors
 * @license MIT

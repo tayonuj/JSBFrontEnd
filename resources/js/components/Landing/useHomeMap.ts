@@ -1,13 +1,15 @@
 import { ref } from "vue";
 
 export function useHomeMap(props: any, currentDistrict: any) {
-  const BENEFICIARY_WFS_URL = "https://geoserver.gsentry.cloud/geoserver/UNDP/wfs";
+  const BENEFICIARY_WFS_URL = "/api/v1/geoserver/wfs";
   const JSB_ALL_LAYER_NAME = "UNDP:JSBALL";
   const JSB2_LAYER_NAME = "UNDP:JSB2";
   const HOME_BENEFICIARY_TYPE_NAMES = [JSB_ALL_LAYER_NAME, JSB2_LAYER_NAME];
-  const BOUNDARY_WFS_URL = "https://geoserver.gsentry.cloud/geoserver/AdminBoundary/wfs";
+  const BOUNDARY_WFS_URL = "/api/v1/geoserver/wfs";
+  const DSD_BOUNDARY_WFS_URL = "/api/v1/geoserver/wfs";
   const DISTRICT_KEYS = ["District", "district", "DISTRICT"];
   const DSD_KEYS = ["DSD", "dsd", "Dsd"];
+  const DSD_BOUNDARY_KEYS = ["DS_divisio", ...DSD_KEYS];
   const PROJECT_KEYS = ["ProjectInp", "Project Input", "Technology", "Project"];
   const SOCIETY_KEYS = ["Name of th", "Name of the society"];
   const CONTACT_PERSON_KEYS = ["Contact Pe", "Contact Person"];
@@ -503,7 +505,7 @@ export function useHomeMap(props: any, currentDistrict: any) {
 
       const districtUrl = buildWfsUrl(
           BOUNDARY_WFS_URL,
-          "AdminBoundary:Districts",
+          "AdminBoundaries:Districts",
           {
             CQL_FILTER: districtCql
           }
@@ -547,8 +549,8 @@ export function useHomeMap(props: any, currentDistrict: any) {
 
       if (zoom >= 9) {
         const dsdUrl = buildWfsUrl(
-            BOUNDARY_WFS_URL,
-            "AdminBoundary:DSD",
+            DSD_BOUNDARY_WFS_URL,
+            "AdminBoundaries:DSD_NORMAL",
             {
               CQL_FILTER: districtCql
             }
@@ -566,7 +568,7 @@ export function useHomeMap(props: any, currentDistrict: any) {
           pane: BOUNDARY_PANE,
           interactive: false,
           style: (feature: any) => {
-            const dsdName = getPropertyValue(feature?.properties || {}, DSD_KEYS);
+            const dsdName = getPropertyValue(feature?.properties || {}, DSD_BOUNDARY_KEYS);
             const count =
                 countSummary.dsdCounts.get(normalizeName(dsdName)) || 0;
 

@@ -15,7 +15,8 @@ const projectLinks = [
   // { label: "Climate Promise 1", href: "/climate/project/1" },
   { label: "Climate Promise 2", href: "/climate/project/2"},
   { label: "Climate Promise 3", href: "/climate/project/3" },
-  { label: "Climate Promise 4", href: "/climate/project/4" }
+  { label: "Climate Promise 4", href: "/climate/project/4" },
+  { label: "Climate Promise 5", href: "/project5" }
 ];
 
 const mobileBreakpoint = 992;
@@ -34,7 +35,9 @@ const headerLogoSrc = computed(() => {
   const climateLogoRoutes = new Set([
     "/climate/project/2",
     "/climate/project/3",
-    "/climate/project/4"
+    "/climate/project/4",
+    "/project5",
+    "/jsb5"
   ]);
 
   return climateLogoRoutes.has(route.path)

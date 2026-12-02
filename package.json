@@ -47,7 +47,8 @@
         "vite": "^4.5.0",
         "vitest": "^0.34.6",
         "vue-loader": "^17.2.2",
-        "vue-tsc": "^1.8.22"
+        "vue-tsc": "^1.8.22",
+        "webpack": "5.91.0"
     },
     "dependencies": {
         "@amcharts/amcharts4": "^4.10.38",

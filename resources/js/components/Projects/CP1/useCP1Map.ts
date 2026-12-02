@@ -2,7 +2,8 @@ import { ref } from "vue";
 
 export function useCP1Map(props: any, currentDistrict: any) {
   const BENEFICIARY_WFS_URL = "https://geoserver.gsentry.cloud/geoserver/UNDP/wfs";
-  const BOUNDARY_WFS_URL = "https://geoserver.gsentry.cloud/geoserver/AdminBoundary/wfs";
+  const BOUNDARY_WFS_URL = "/api/v1/geoserver/wfs";
+  const DSD_BOUNDARY_WFS_URL = "/api/v1/geoserver/wfs";
 
   const categoryColumnMap: Record<string, string> = {
     coops: "Coops",
@@ -14,6 +15,7 @@ export function useCP1Map(props: any, currentDistrict: any) {
 
   const DISTRICT_KEYS = ["District", "district", "DISTRICT", "NAME_1"];
   const DSD_KEYS = ["DSD", "dsd", "Dsd", "DSD_N", "NAME_2"];
+  const DSD_BOUNDARY_KEYS = ["DS_divisio", ...DSD_KEYS];
 
   let map: any = null;
 
@@ -379,7 +381,7 @@ export function useCP1Map(props: any, currentDistrict: any) {
 
       const districtUrl = buildWfsUrl(
           BOUNDARY_WFS_URL,
-          "AdminBoundary:Districts",
+          "AdminBoundaries:Districts",
           {
             CQL_FILTER: districtCql
           }
@@ -423,8 +425,8 @@ export function useCP1Map(props: any, currentDistrict: any) {
 
       if (zoom >= 9) {
         const dsdUrl = buildWfsUrl(
-            BOUNDARY_WFS_URL,
-            "AdminBoundary:DSD",
+            DSD_BOUNDARY_WFS_URL,
+            "AdminBoundaries:DSD_NORMAL",
             {
               CQL_FILTER: districtCql
             }
@@ -442,7 +444,7 @@ export function useCP1Map(props: any, currentDistrict: any) {
           pane: "boundaryPane",
           interactive: false,
           style: (feature: any) => {
-            const dsdName = getPropertyValue(feature?.properties || {}, DSD_KEYS);
+            const dsdName = getPropertyValue(feature?.properties || {}, DSD_BOUNDARY_KEYS);
             const count =
                 countSummary.dsdCounts.get(normalizeName(dsdName)) || 0;
 

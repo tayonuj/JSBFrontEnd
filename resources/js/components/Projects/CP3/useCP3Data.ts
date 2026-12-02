@@ -20,7 +20,7 @@ type DsdChartItem = {
 };
 
 const BENEFICIARY_WFS_URL =
-    "https://geoserver.gsentry.cloud/geoserver/UNDP/wfs";
+    "/api/v1/geoserver/wfs";
 
 const BENEFICIARY_LAYER_NAME = "UNDP:jsb3";
 

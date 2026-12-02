@@ -6,9 +6,11 @@ import {
 
 export function useCP4Map(props: any, currentDistrict: any) {
     const BENEFICIARY_WFS_URL =
-        "https://geoserver.gsentry.cloud/geoserver/UNDP/wfs";
+        "/api/v1/geoserver/wfs";
     const BOUNDARY_WFS_URL =
-        "https://geoserver.gsentry.cloud/geoserver/AdminBoundary/wfs";
+        "/api/v1/geoserver/wfs";
+    const DSD_BOUNDARY_WFS_URL =
+        "/api/v1/geoserver/wfs";
     const BENEFICIARY_LAYER_NAME = "UNDP:JSB4";
     const DEFAULT_MAP_CENTER: [number, number] = [7.9, 80.6];
     const DEFAULT_MAP_BOUNDS: [[number, number], [number, number]] = [
@@ -18,6 +20,7 @@ export function useCP4Map(props: any, currentDistrict: any) {
 
     const DISTRICT_KEYS = ["District", "district", "DISTRICT"];
     const DSD_KEYS = ["DSD", "dsd", "Dsd"];
+    const DSD_BOUNDARY_KEYS = ["DS_divisio", ...DSD_KEYS];
     const PROJECT_INPUT_VALUES: Record<string, string[]> = {
         poultry: ["Poultry"],
         cookstove: ["Cookstove"],
@@ -481,7 +484,7 @@ export function useCP4Map(props: any, currentDistrict: any) {
 
             const districtUrl = buildWfsUrl(
                 BOUNDARY_WFS_URL,
-                "AdminBoundary:Districts",
+                "AdminBoundaries:Districts",
                 {
                     CQL_FILTER: districtCql,
                 }
@@ -528,7 +531,7 @@ export function useCP4Map(props: any, currentDistrict: any) {
             districtBoundaryLayer.addTo(map);
 
             if (zoom >= 9) {
-                const dsdUrl = buildWfsUrl(BOUNDARY_WFS_URL, "AdminBoundary:DSD", {
+                const dsdUrl = buildWfsUrl(DSD_BOUNDARY_WFS_URL, "AdminBoundaries:DSD_NORMAL", {
                     CQL_FILTER: districtCql,
                 });
 
@@ -546,7 +549,7 @@ export function useCP4Map(props: any, currentDistrict: any) {
                     style: (feature: any) => {
                         const dsdName = getPropertyValue(
                             feature?.properties || {},
-                            DSD_KEYS
+                            DSD_BOUNDARY_KEYS
                         );
 
                         const count =

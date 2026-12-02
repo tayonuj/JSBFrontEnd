@@ -4,11 +4,11 @@
       <div class="cp-hero-text">
         <p class="cp-hero-eyebrow">Climate Promise • Component 2</p>
         <h2>
-          Accelerating the Just Transition of Sri Lanka’s Agriculture Sector Towards Net-Zero Pathways: Empowering Women Smallholders Farmers through Renewable Energy-Based Agriculture Modernization Technologies
-        </h2>
+          Enhancing Food and Energy Security through the promotion of Green Technologies
+
+          & Renewable Energy for wider uptake among Vulnerable Smallholder Farmers in Sri Lanka        </h2>
         <p class="cp-hero-lead">
-          The project focused on accelerating a just transition in Sri Lanka’s agriculture sector by promoting renewable energy-based technologies among smallholder farmers, particularly women. Implemented by UNDP with a grant of USD 1 million from the Government of Japan, it targeted climate-vulnerable communities across multiple districts. The initiative strengthened energy security, enhanced agricultural productivity, and supported resilient livelihoods through clean energy systems and climate-smart practices.
-        </p>
+          The project focused on strengthening food and energy security in Sri Lanka by promoting renewable energy–based green agricultural technologies among vulnerable smallholder farmers, particularly women and youth. Implemented by UNDP with funding of nearly USD 1 million from the Government of Japan, it targeted climate‑vulnerable dry‑zone communities in the North‑Western and Eastern Provinces. The initiative enhanced agricultural productivity, reduced dependence on fossil fuels, and supported resilient livelihoods through solar-powered irrigation, energy‑efficient agricultural equipment, and climate‑smart practices. It directly supported 50,000 women and youth from smallholder farming families and indirectly benefited an additional 80,000–100,000 community members. Overall, the project contributed to improved food security, inclusive rural economic recovery, women’s empowerment, and progress toward green and net‑zero development pathways in Sri Lanka.        </p>
 
         <div class="cp-hero-badges">
           <button

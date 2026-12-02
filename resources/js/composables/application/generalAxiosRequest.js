@@ -1,43 +1,99 @@
-import {ref} from 'vue';
-import notificationHandling from "../application/notificationHandling";
-import { useLoading } from 'vue3-loading-overlay';
-import axios from 'axios';
+import { ref } from 'vue'
+import notificationHandling from '../application/notificationHandling'
 
-/**
- * this method is used to generate axios URL generally
- * request is sending to this application
- * using api version 1
- * this is a dynamic method that can use for every project to use axios requests
- * @param url is the Request url without base ex: is the url = mycontroller/getData the request URL will be /api/v1/mycontroller/getData
- * @param payload
- * @param allow_loading
- * @returns {{json_data: Array}} returning the dataset generally. Initial result is null
- */
-const generalAxiosRequest =  async (url,payload,allow_loading = true,$loading) => {
-    let loader = null;
-    const json_data = ref([]);
-    if (allow_loading)
-        loader = $loading.show();
-     await axios.post('/api/v1/'+url, payload)
-        .then((response) => {
-            if (response.data && response.data.data){
-                json_data.value = response.data.data; // Update the layerData property
-            }else{
-                notificationHandling("error","No Data Available")
-            }
+function readStoredToken() {
+    const storedToken = localStorage.getItem('Token')
 
-            console.log('MAIN data', json_data.value);
-            // console.log("fucking loader",loader)
-            if (loader)
-            loader.hide();
-        })
-        .catch((error) => {
-            notificationHandling("error",error.message);a
-            if (loader)
-            loader.hide();
-        });
+    if (!storedToken) {
+        return ''
+    }
 
-    return {json_data}
+    try {
+        const parsedToken = JSON.parse(storedToken)
+        return typeof parsedToken === 'string' ? parsedToken : storedToken
+    } catch {
+        return storedToken
+    }
 }
 
-export default generalAxiosRequest;
+function readStoredUser() {
+    const localUser = localStorage.getItem('user')
+
+    if (!localUser) {
+        return {}
+    }
+
+    try {
+        return JSON.parse(localUser)
+    } catch {
+        return {}
+    }
+}
+
+const generalAxiosRequest = async (
+    url,
+    payload = {},
+    allowLoading = true,
+    functionName = '',
+    $loading,
+    isRaw = false,
+) => {
+    let loader = null
+    const jsonData = ref([])
+    const user = readStoredUser()
+    const token = readStoredToken()
+
+    payload.headers = JSON.stringify({
+        Accept: 'application/json',
+        Authorization: token ? `Bearer ${token}` : '',
+        'User-Email': user.Email || user.email || 'unknown_user@example.com',
+        'User-Name': user.Name || user.name || 'Unknown Username',
+        'User-Role': user.role || user.role_label || user.Role || 'Unknown Role',
+        'x-api-key': 'logifortech',
+        'Function-Name': functionName,
+        'Project-ID': 'jsbadmin',
+    })
+    payload.is_raw = isRaw
+
+    if (allowLoading && $loading) {
+        loader = $loading.show()
+    }
+
+    try {
+        const response = await fetch(`/api/v1/${url}`, {
+            method: 'POST',
+            headers: {
+                Accept: 'application/json',
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify(payload),
+        })
+        const responseData = await response.json().catch(() => ({}))
+
+        if (!response.ok) {
+            throw new Error(responseData.message || responseData.error || 'Unable to complete the request.')
+        }
+
+        if (responseData && responseData.data) {
+            jsonData.value = responseData.current_page ? responseData : responseData.data
+        } else if (responseData) {
+            jsonData.value = responseData
+        } else {
+            console.log('Error', JSON.stringify(responseData))
+        }
+    } catch (error) {
+        notificationHandling('error', error.message)
+
+        throw error
+    } finally {
+        if (loader) {
+            loader.hide()
+        }
+    }
+
+    return { json_data: jsonData }
+}
+
+export default generalAxiosRequest

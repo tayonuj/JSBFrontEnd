@@ -23,7 +23,13 @@ const normalizeText = (value: unknown) =>
         .trim()
         .replace(/\s+/g, " ");
 
+const normalizeTechnologyLabel = (value: unknown) =>
+    normalizeText(value).replace(/Bcakpack Sprayer/gi, "Backpack Sprayer");
+
 const normalizeName = (value: unknown) => normalizeText(value).toLowerCase();
+
+const normalizeTechnologyName = (value: unknown) =>
+    normalizeTechnologyLabel(value).toLowerCase();
 
 const slugify = (value: unknown) =>
     normalizeText(value)
@@ -47,9 +53,11 @@ const canonicalDistrictName = (value: unknown) => {
 
 export function useCP2Map(props: any, currentDistrict: any) {
     const BENEFICIARY_WFS_URL =
-        "https://geoserver.gsentry.cloud/geoserver/UNDP/wfs";
+        "/api/v1/geoserver/wfs";
     const BOUNDARY_WFS_URL =
-        "https://geoserver.gsentry.cloud/geoserver/AdminBoundary/wfs";
+        "/api/v1/geoserver/wfs";
+    const DSD_BOUNDARY_WFS_URL =
+        "/api/v1/geoserver/wfs";
     const BENEFICIARY_LAYER_NAME = "UNDP:JSB2";
     const DEFAULT_MAP_CENTER: [number, number] = [7.9, 80.6];
     const DEFAULT_MAP_BOUNDS: [[number, number], [number, number]] = [
@@ -59,6 +67,7 @@ export function useCP2Map(props: any, currentDistrict: any) {
 
     const DISTRICT_KEYS = ["District", "district", "DISTRICT"];
     const DSD_KEYS = ["DSD", "dsd", "Dsd"];
+    const DSD_BOUNDARY_KEYS = ["DS_divisio", ...DSD_KEYS];
     const PROJECT_INPUT_KEYS = ["ProjectInp", "Project Input", "Technology"];
     const SOCIETY_KEYS = ["Name of th", "Name of the society"];
     const CONTACT_PERSON_KEYS = ["Contact Pe", "Contact Person"];
@@ -182,13 +191,24 @@ export function useCP2Map(props: any, currentDistrict: any) {
                   (option: any) => option.id === props.selectedProjectInput
               )?.label || "";
 
+    const getTechnologyFilterLabels = (label: string) => {
+        const labels = [label];
+        const sourceTypoLabel = label.replace(/Backpack Sprayer/gi, "Bcakpack Sprayer");
+
+        if (sourceTypoLabel !== label) {
+            labels.push(sourceTypoLabel);
+        }
+
+        return labels;
+    };
+
     const getProjectInputValue = (properties: Record<string, any>) =>
         getPropertyValue(properties, PROJECT_INPUT_KEYS);
 
     const getProjectInputIdForFeature = (projectInput: unknown) => {
-        const normalizedProjectInput = normalizeName(projectInput);
+        const normalizedProjectInput = normalizeTechnologyName(projectInput);
         const option = (props.projectInputOptions || []).find(
-            (item: any) => normalizeName(item.label) === normalizedProjectInput
+            (item: any) => normalizeTechnologyName(item.label) === normalizedProjectInput
         );
 
         return option?.id || slugify(projectInput) || "default";
@@ -204,8 +224,14 @@ export function useCP2Map(props: any, currentDistrict: any) {
         }
 
         if (selectedTechnologyLabel) {
+            const labels = getTechnologyFilterLabels(selectedTechnologyLabel);
+
             cqlParts.push(
-                `"ProjectInp" = '${escapeCqlValue(selectedTechnologyLabel)}'`
+                labels.length === 1
+                    ? `"ProjectInp" = '${escapeCqlValue(labels[0])}'`
+                    : `"ProjectInp" IN (${labels
+                          .map((label) => `'${escapeCqlValue(label)}'`)
+                          .join(",")})`
             );
         }
 
@@ -232,8 +258,8 @@ export function useCP2Map(props: any, currentDistrict: any) {
         const selectedTechnologyLabel = getSelectedTechnologyLabel();
         if (
             selectedTechnologyLabel &&
-            normalizeName(getProjectInputValue(properties)) !==
-                normalizeName(selectedTechnologyLabel)
+            normalizeTechnologyName(getProjectInputValue(properties)) !==
+                normalizeTechnologyName(selectedTechnologyLabel)
         ) {
             return false;
         }
@@ -464,7 +490,7 @@ export function useCP2Map(props: any, currentDistrict: any) {
 
             const districtUrl = buildWfsUrl(
                 BOUNDARY_WFS_URL,
-                "AdminBoundary:Districts",
+                "AdminBoundaries:Districts",
                 {
                     CQL_FILTER: districtCql,
                 }
@@ -510,7 +536,7 @@ export function useCP2Map(props: any, currentDistrict: any) {
             districtBoundaryLayer.addTo(map);
 
             if (zoom >= 9) {
-                const dsdUrl = buildWfsUrl(BOUNDARY_WFS_URL, "AdminBoundary:DSD", {
+                const dsdUrl = buildWfsUrl(DSD_BOUNDARY_WFS_URL, "AdminBoundaries:DSD_NORMAL", {
                     CQL_FILTER: districtCql,
                 });
 
@@ -528,7 +554,7 @@ export function useCP2Map(props: any, currentDistrict: any) {
                     style: (feature: any) => {
                         const dsdName = getPropertyValue(
                             feature?.properties || {},
-                            DSD_KEYS
+                            DSD_BOUNDARY_KEYS
                         );
 
                         const count =
@@ -608,8 +634,14 @@ export function useCP2Map(props: any, currentDistrict: any) {
             value !== undefined &&
             String(value).trim() !== "";
 
-        const renderValue = (value: unknown) =>
-            String(value ?? "").replace(/\n/g, "<br/>");
+        const renderValue = (key: string, value: unknown) => {
+            const displayValue =
+                key === "ProjectInp" || key === "Technology"
+                    ? normalizeTechnologyLabel(value)
+                    : String(value ?? "");
+
+            return displayValue.replace(/\n/g, "<br/>");
+        };
 
         let html =
             `<div style="font-size:13px; line-height:1.45; max-height:320px; overflow:auto; min-width:280px;">`;
@@ -619,7 +651,7 @@ export function useCP2Map(props: any, currentDistrict: any) {
                 .filter(({ key }) => hasValue(getValue(key)))
                 .map(
                     ({ key, label }) =>
-                        `<div style="margin:0 0 6px;"><strong>${label}:</strong> ${renderValue(getValue(key))}</div>`
+                        `<div style="margin:0 0 6px;"><strong>${label}:</strong> ${renderValue(key, getValue(key))}</div>`
                 );
 
             if (!rows.length) return;

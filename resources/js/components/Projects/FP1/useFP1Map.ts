@@ -2,7 +2,8 @@ import { ref } from "vue";
 
 export function useFP1Map(props: any, currentDistrict: any, mapContainerRef?: any) {
   const BENEFICIARY_WFS_URL = "https://geoserver.gsentry.cloud/geoserver/UNDP/wfs";
-  const BOUNDARY_WFS_URL = "https://geoserver.gsentry.cloud/geoserver/AdminBoundary/wfs";
+  const BOUNDARY_WFS_URL = "/api/v1/geoserver/wfs";
+  const DSD_BOUNDARY_WFS_URL = "/api/v1/geoserver/wfs";
   const BOUNDARY_PANE = "boundaryPane";
   const BENEFICIARY_PANE = "beneficiaryPane";
 
@@ -331,7 +332,7 @@ export function useFP1Map(props: any, currentDistrict: any, mapContainerRef?: an
     try {
       const districtUrl = buildWfsUrl(
           BOUNDARY_WFS_URL,
-          "AdminBoundary:Districts",
+          "AdminBoundaries:Districts",
           {
             CQL_FILTER: districtCql
           }
@@ -370,8 +371,8 @@ export function useFP1Map(props: any, currentDistrict: any, mapContainerRef?: an
       // At high zoom, also load DSD outlines (no fill colour — no DSD-level stats)
       if (zoom >= 9) {
         const dsdUrl = buildWfsUrl(
-            BOUNDARY_WFS_URL,
-            "AdminBoundary:DSD",
+            DSD_BOUNDARY_WFS_URL,
+            "AdminBoundaries:DSD_NORMAL",
             {
               CQL_FILTER: districtCql
             }

@@ -36,7 +36,7 @@ type CP2Row = {
 };
 
 const BENEFICIARY_WFS_URL =
-    "https://geoserver.gsentry.cloud/geoserver/UNDP/wfs";
+    "/api/v1/geoserver/wfs";
 const BENEFICIARY_LAYER_NAME = "UNDP:JSB2";
 
 const DISTRICT_LABEL_ALIASES: Record<string, string> = {
@@ -97,6 +97,9 @@ const normalizeText = (value: unknown) =>
         .trim()
         .replace(/\s+/g, " ");
 
+const normalizeTechnologyLabel = (value: unknown) =>
+    normalizeText(value).replace(/Bcakpack Sprayer/gi, "Backpack Sprayer");
+
 const slugify = (value: string) =>
     normalizeText(value)
         .toLowerCase()
@@ -120,7 +123,7 @@ const canonicalDistrictName = (value: unknown) => {
 
 const districtIdFromName = (value: unknown) => slugify(canonicalDistrictName(value));
 
-const technologyLabelFromValue = (value: unknown) => normalizeText(value);
+const technologyLabelFromValue = (value: unknown) => normalizeTechnologyLabel(value);
 const technologyIdFromValue = (value: unknown) => slugify(technologyLabelFromValue(value));
 
 const getGeoJsonRows = async (): Promise<CP2Row[]> => {

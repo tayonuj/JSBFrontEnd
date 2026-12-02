@@ -62,7 +62,8 @@ const router = createRouter({
         {
             path: "/project5",
             name: "Project5",
-            component: () => import("../components/Projects/CP5/ClimatePromiseFive.vue"),
+            component: () => import("../components/Projects/JSB5/JSBFive.vue"),
+            alias: ["/jsb5"],
             meta: { requiresAuth: false, page: "project" }
         },
 

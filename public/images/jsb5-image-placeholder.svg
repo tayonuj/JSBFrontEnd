@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title description">
+  <title id="title">JSB 5 image placeholder</title>
+  <desc id="description">A neutral dairy project placeholder shown while beneficiary images are unavailable.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#eef8f1"/>
+      <stop offset="1" stop-color="#dcefe3"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="720" fill="url(#background)"/>
+  <circle cx="600" cy="292" r="112" fill="#fff" opacity=".88"/>
+  <path d="M600 196c-58 72-86 113-86 154a86 86 0 0 0 172 0c0-41-28-82-86-154Z" fill="#2f7d4a" opacity=".16"/>
+  <path d="M600 224c-42 55-62 87-62 119a62 62 0 0 0 124 0c0-32-20-64-62-119Z" fill="none" stroke="#2f7d4a" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M572 351c10 17 25 25 45 25" fill="none" stroke="#2f7d4a" stroke-width="10" stroke-linecap="round"/>
+  <text x="600" y="500" text-anchor="middle" fill="#235c38" font-family="Arial, Helvetica, sans-serif" font-size="38" font-weight="700">JSB 5</text>
+</svg>

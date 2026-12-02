@@ -526,7 +526,7 @@ const attributeColumns = [
   { key: "phone_n", label: "Phone" }
 ];
 
-const BENEFICIARY_WFS_URL = "https://geoserver.gsentry.cloud/geoserver/UNDP/wfs";
+const BENEFICIARY_WFS_URL = "/api/v1/geoserver/wfs";
 
 const buildAttributeQuery = (typeName: string) =>
     `${BENEFICIARY_WFS_URL}?service=WFS&version=1.1.0&request=GetFeature` +
